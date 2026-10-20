@@ -44,6 +44,9 @@ reader:
 
 A numerical request may additionally set `readingLevel: {scale: us-grade, range: [6, 8]}`.
 The supported U.S. grade range is 4–12. `target` remains the existing length/time target.
+Use `target` for an approximate point length. For a word range or hard cap, keep the bounds in the
+brief, omit `target` from new draft metadata, and check the requested body text separately. Ranges
+are not valid target syntax; scalar target tolerance does not enforce a range or maximum.
 Non-English profiles can be described, but this release does not supply their reading-grade estimates.
 For inline responses, use the brief without creating an unsolicited file.
 

@@ -47,6 +47,9 @@ reader:
 
 `unit` is `explanation`, `lesson` or `chapter`; goals are required. Add a `readingLevel` only when
 the user explicitly requests a numerical text-level band. Existing `target` still means length/time.
+Use `target` for an approximate point length. For a word range or hard cap, keep the bounds in the
+brief, omit `target` from new draft metadata, and check the requested body text separately. Ranges
+are not valid target syntax; scalar target tolerance does not enforce a range or maximum.
 For an inline answer, use the same brief without creating an unsolicited document.
 
 ## Verify what was taught
