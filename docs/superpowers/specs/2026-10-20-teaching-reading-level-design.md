@@ -1,6 +1,6 @@
 # Textbook teaching voice and reading-level adaptation
 
-Status: proposed, for owner review. This is a specification, not implemented behavior. Baseline: agent-prose 0.9.1, commit `c05c9c3`.
+Status: research-stage proposal. The owner requested a research discussion before choosing a direction. The skill split, form, metadata, thresholds and implementation approach below are candidates, not agreed requirements. Baseline: agent-prose 0.9.1, commit `c05c9c3`.
 
 The living specification belongs to the wiki at `wiki/authored/agent-prose/reference/teaching-reading-level-spec.md`. This repository copy is its review snapshot. Research and source-capture limits live in `wiki/syntheses/Teaching Voice and Reading-Level Adaptation.md`.
 
@@ -13,7 +13,7 @@ Add two composable capabilities:
 
 Textbook purpose and reading level are independent. A university textbook can use demanding vocabulary while carefully teaching its meaning. An adult can need accessible language without a childish tone. Neither capability changes the intellectual goal automatically.
 
-Initial deterministic support is Markdown prose. Guidance can inform other media, but the release must disclose unsupported measurements. The initial evaluation uses U.S. grade bands; reader age, course placement, topic knowledge and language proficiency remain separate. No particular subject or age group was supplied for this specification.
+The owner specified U.S. late elementary through high school; use grades 4–12 as the working scope. No particular subject was supplied. Markdown is a candidate initial runtime boundary. Reader age, course placement, topic knowledge and language proficiency remain separate. Product boundaries should be chosen after reviewing the research rather than inferred from the availability of a grade formula.
 
 ## What textbook voice changes
 
@@ -35,6 +35,7 @@ These are purposes, not rigid style stereotypes. Academic prose can be clear and
 - **Textbook practice:** [BCcampus](https://opentextbc.ca/selfpublishguide/chapter/textbook-outline/) describes audience-led planning and selectable outcomes, definitions, activities and summaries. [Northwestern](https://searle.northwestern.edu/resources/learning-teaching-guides/translating-principles-of-inclusive-teaching-for-textbook-authors.html) recommends modeled reasoning, acknowledged difficulties and respectful learner positioning. These are institutional authoring guides, not causal estimates of learning gains.
 - **Instructional ingredients:** the already captured [IES practice guide](https://ies.ed.gov/ncee/wwc/PracticeGuide/1) supports worked-example/problem alternation and abstract/concrete connections, and distinguishes their evidence ratings from those for explanatory questions and retrieval. It does not validate one chapter template.
 - **Reader model:** [Common Core Appendix A](https://achievethecore.org/content/upload/corestandards_appendix_a_text_complexity_ela.pdf) combines quantitative, qualitative and reader/task analysis. [McNamara et al.](https://eric.ed.gov/?id=EJ520492) make prior knowledge relevant to the effects of coherence. The wiki holds the latter's abstract, not full methods.
+- **Evidence in the requested age range:** [Lupo et al.](https://ila.onlinelibrary.wiley.com/doi/10.1002/rrq.247) report similar comprehension for most ninth graders across easy/challenging versions with the studied supports, with a substantially below-average subgroup benefiting from easier text. [Rand and Rand](https://www.iejee.com/index.php/IEJEE/article/view/1890) report no overall text-level contribution in one grades 4–8 study, with selected subgroup benefits. Both captures are abstracts; neither establishes equivalence or a universal level-matching rule. The existing [Hebert meta-analysis](https://eric.ed.gov/?id=EJ1105625) supports teaching text structures, not merely applying a textbook style or headings.
 - **Adaptation can help:** [Crossley et al.](https://eric.ed.gov/?id=EJ1031308) report better comprehension for beginning-level versions in a 48-reader L2 study. The captured abstract supports that bounded result; it does not validate U.S. grade matching.
 - **A lower formula score is insufficient:** the existing [Mac et al. randomized trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC12119439/) found no knowledge difference between its adult health-information grade conditions. It does not show that all adaptation is ineffective. [AHRQ](https://www.ahrq.gov/talkingquality/resources/writing/tip6.html) treats formulas as diagnostics; [Microsoft](https://support.microsoft.com/en-us/word/get-your-document-s-readability-and-level-statistics-in-microsoft-word) documents the FK calculation, not independent efficacy.
 - **Meaning needs separate review:** [Barayan et al.](https://arxiv.org/html/2409.20246v2) find disagreement between automated and human CEFR judgments. [Agrawal and Carpuat](https://arxiv.org/html/2312.10126v2) evaluate retained support for comprehension questions. Those sentence/paragraph studies inform safeguards; they do not certify school grades or outcomes for current models.
@@ -43,7 +44,7 @@ The following architecture, thresholds, rubrics and time estimates are product p
 
 ## Approaches considered
 
-**A. Two skills with a small, opt-in runtime extension — recommended.** Add the teaching form and guide, a shared reader contract, and a transparent diagnostic while keeping semantic review in the authoring workflow.
+**A. Two skills with a small, opt-in runtime extension — working proposal, not selected.** Add the teaching form and guide, a shared reader contract, and a transparent diagnostic while keeping semantic review in the authoring workflow.
 
 - **Time:** approximately 3–6 focused engineering days, including paired evaluations and packaging; reader/educator recruitment adds separate calendar time.
 - **Risk:** moderate implementation risk around measurement compatibility; low-confidence audience claims are controlled by separating requested, measured and reviewed results. Learning benefits remain unestablished until tested.
@@ -95,6 +96,8 @@ The report states whether a review was by the drafting agent, an independent rev
 
 Keep Markdown and existing `audience`, `register` and length `target` semantics. Introduce a distinct `reader` object; do not reinterpret a string `audience` or add a grade to the length target.
 
+Natural-language requests such as “write this for an average U.S. high school freshman” are a supported authoring goal. Resolve this to a typical U.S. ninth-grade audience with explicit subject-prerequisite assumptions. Record school placement separately from a numerical text-level request: it must not silently become a demand for an exact FK score of 9. A proposed optional `reader.schoolGrade` integer (4–12) preserves that distinction; `readingLevel` can remain absent. The agent reviews vocabulary, explanations, connections, examples and intellectual demand against the audience brief, and discloses whether intended readers actually tested it.
+
 ```yaml
 ---
 form: textbook
@@ -108,6 +111,7 @@ teaching:
     - Particles move randomly.
 reader:
   language: en-US
+  schoolGrade: 7
   ageGroup: adolescent
   priorKnowledge: Knows particles; has not studied concentration gradients.
   readingLevel:
@@ -118,9 +122,9 @@ reader:
 ```
 
 - `teaching` is required for the new `textbook` form. It is a strict object: `unit` is `explanation | lesson | chapter`; `goals` is a nonempty list of nonempty strings; `prerequisites` is an optional string list. Other forms do not acquire teaching requirements. A `teaching` object on another form is rejected with a useful `/teaching` schema pointer.
-- `reader` is optional on Markdown forms. When present, `language` is required as a nonempty BCP 47 language tag. Optional fields are `ageGroup` (`child | adolescent | adult | mixed`), `priorKnowledge` (nonempty description), `readingLevel`, and `essentialTerms` (nonempty strings). Unknown keys and malformed values produce `E_SCHEMA` at the offending pointer.
-- `readingLevel`, when supplied, is a strict object with `scale: us-grade` and an inclusive ordered integer range from 1 through 16. A single requested grade uses equal endpoints. This accepted input range is a product convention, not a calibrated population range.
-- Grade 1–2 requests remain qualitative review tasks; automatic target comparison returns `unsupported-early-literacy`. The skill must explain that grade labels do not establish phonics-controlled decodability. Expert early-literacy review and any taught phonics sequence are separate requirements.
+- `reader` is optional on Markdown forms. When present, `language` is required as a nonempty BCP 47 language tag. Optional fields are `schoolGrade` (U.S. grade 4–12 integer), `ageGroup` (`child | adolescent | adult | mixed`), `priorKnowledge` (nonempty description), `readingLevel`, and `essentialTerms` (nonempty strings). School grade does not imply an FK target or an assessed reading ability. Unknown keys and malformed values produce `E_SCHEMA` at the offending pointer.
+- `readingLevel`, when supplied, is a strict object with `scale: us-grade` and an inclusive ordered integer range from 4 through 12. A single requested grade uses equal endpoints. This proposed input range reflects the owner's scope, not a calibrated population range.
+- Earlier-grade requests are outside the proposed v1 range and receive a useful schema error if encoded as a typed target. The skill explains that grade labels do not establish phonics-controlled decodability. Early-literacy review and any taught phonics sequence are separate requirements.
 - Other language/proficiency scales may be described in the brief, but the v1 typed target accepts only `us-grade`. Do not silently convert CEFR, Lexile, age or course year. Non-English tags are valid reader metadata; English formula comparison is unavailable for them.
 - The metadata records intended readers, not inferred diagnoses or demographics. No automatic profile inference or project-wide inheritance is introduced in this release.
 
@@ -146,7 +150,7 @@ The new report is opt-in and contains:
 - eligible word/sentence/paragraph counts and eligible source lines;
 - exclusions and coverage limits;
 - an estimate or an explicit unavailable reason;
-- the declared target and `below | within | above | not-requested | unavailable | unsupported-early-literacy` comparison;
+- the declared target and `below | within | above | not-requested | unavailable` comparison;
 - the statement that the estimate does not establish comprehension or audience suitability.
 
 Use the documented FK coefficients and existing English token/syllable helpers. Freeze their behavior under a named version for this report. The v1 input consists of Markdown paragraph blocks, excluding headings, lists/steps, block quotes and notes. Code fences and tables are already absent from the existing parser's measurement view. Exclude paragraph sections under case-insensitive headings `References`, `Bibliography`, `Works cited`, `Answer key`, and `Instructor notes`, until the next heading at the same or a higher level. Do not claim a percentage of the original document was assessed when the parser discarded material.
@@ -181,7 +185,7 @@ No code is required to render ordinary teaching Markdown. No reading-page redesi
 
 - Valid/invalid reader and teaching metadata exercise precise pointers, range ordering, unknown keys and unsupported scale handling. Existing string `audience` and length `target` remain unchanged.
 - A new textbook example parses, appears in capabilities, resolves its guide and receives the intended rule set without procedure/BLUF findings.
-- Hand-check FK arithmetic independently of the implementation. Cover boundary sample sizes, heading-section filtering, abbreviations, empty/fragment-heavy input, essential-term normalization and unsupported language/verse/early-literacy conditions.
+- Hand-check FK arithmetic independently of the implementation. Cover boundary sample sizes, heading-section filtering, abbreviations, empty/fragment-heavy input, essential-term normalization, unsupported language/verse and out-of-scope grade targets.
 - Existing `style.readingGrade`, voice/taste features and untargeted lint behavior do not change. Informational out-of-band estimates cannot reject variants.
 - Reference checks, relevant tests and typecheck pass; an isolated managed install includes both skills and runs the documented parse/measure/lint/guide examples. Required Ubuntu and Windows CI run during implementation, not during this documentation task.
 
@@ -189,9 +193,9 @@ No code is required to render ordinary teaching Markdown. No reading-page redesi
 
 Run the same source packet and tasks with and without the new skills, record model/settings, and have an independent reviewer compare anonymized outputs in shuffled order:
 
-1. Teach a grade 6–8 science concept with necessary technical vocabulary and a worked application.
-2. Teach an undergraduate disciplinary concept while retaining its uncertainties and source distinctions.
-3. Adapt a professional explanation for adults requesting grade 5–6 language, preserving an important condition, quantity and warning.
+1. Teach a grade 4–5 science concept with necessary technical vocabulary and a worked application.
+2. Teach a grade 11–12 disciplinary concept while retaining its uncertainties and source distinctions.
+3. Adapt a grade 7–8 explanation while preserving an important condition, quantity and causal connection.
 4. Produce two reading-demand variants with identical required claims and learning goal; include a temptation to delete an essential term or causal link.
 
 Near misses cover a scholarly abstract, device-reset steps, a grade-1 decodable-reader request, a short notice, a non-English request and a poem. Assess routing separately from output quality. Include one target that conflicts with content/length and verify explicit unresolved reporting rather than endless revision.
@@ -204,6 +208,6 @@ An educator review and intended-reader pilot are separate checks. A pilot should
 
 ## Delivery order and boundaries
 
-Implement the teaching skill/form and its routing first, then the shared reader contract and adaptation diagnostic, then the paired cases and managed-install verification. Keep two roadmap items so either capability can be assessed independently; both reference this shared contract. A separate implementation plan follows owner review of this spec.
+If Approach A is selected, implement the teaching skill/form and its routing first, then the shared reader contract and adaptation diagnostic, then the paired cases and managed-install verification. Keep two roadmap items so either capability can be assessed independently; both reference this provisional contract. Research discussion precedes selecting an approach or preparing an implementation plan.
 
 Deferred work includes multilingual/CEFR support, calibrated difficulty models, certified Lexile output, phonics-sequence/decodability validation, learner assessment, LMS integration and adaptive-course sequencing. These are distinct evidence and product problems, not implied by a grade-band input.
